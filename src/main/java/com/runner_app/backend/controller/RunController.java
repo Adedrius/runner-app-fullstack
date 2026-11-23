@@ -14,6 +14,12 @@ import jakarta.validation.Valid;
 import com.runner_app.backend.dto.TempoRunRequest;
 import com.runner_app.backend.model.TempoRun;
 
+import com.runner_app.backend.dto.IntervalRunRequest;
+import com.runner_app.backend.model.IntervalRun;
+
+import com.runner_app.backend.dto.LongRunRequest;
+import com.runner_app.backend.model.LongRun;
+
 @RestController
 @RequestMapping("/api/runs")
 public class RunController {
@@ -57,6 +63,44 @@ public class RunController {
         );
 
         Run savedRun = runService.addRun(tempoRun);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedRun);
+    }
+    
+    // Adds a new Interval Run to the database.
+    @PostMapping("/interval")
+    public ResponseEntity<Run> addIntervalRun(@Valid @RequestBody IntervalRunRequest request) {
+
+        IntervalRun intervalRun = new IntervalRun(
+                request.runId(),
+                request.averageHeartRate(),
+                request.date(),
+                request.numIntervals(),
+                request.intervalDuration(),
+                request.recoveryDuration(),
+                request.intervalDistance(),
+                request.recoveryDistance()
+        );
+
+        Run savedRun = runService.addRun(intervalRun);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedRun);
+    }
+    
+    // Adds a new Long Run to the database.
+    @PostMapping("/long")
+    public ResponseEntity<Run> addLongRun(@Valid @RequestBody LongRunRequest request) {
+
+        LongRun longRun = new LongRun(
+                request.runId(),
+                request.distance(),
+                request.duration(),
+                request.averageHeartRate(),
+                request.date(),
+                request.targetDistance()
+        );
+
+        Run savedRun = runService.addRun(longRun);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(savedRun);
     }
