@@ -70,6 +70,20 @@ public class IntervalRun extends Run {
 	    super();
 	}
 	
+	// Calculates total duration after validating both durations.
+	private static Duration calculateTotalDuration(Duration intervalDuration, Duration recoveryDuration, int numIntervals) {
+
+	    if (intervalDuration == null || intervalDuration.isZero() || intervalDuration.isNegative()) {
+	        throw new IllegalArgumentException("Interval Duration can't be null and must be greater than 0.");
+	    }
+
+	    if (recoveryDuration == null || recoveryDuration.isZero() || recoveryDuration.isNegative()) {
+	        throw new IllegalArgumentException("Recovery Duration can't be null and must be greater than 0.");
+	    }
+
+	    return intervalDuration.plus(recoveryDuration).multipliedBy(numIntervals);
+	}
+	
 	/**
 	 * Constructor for interval runs that validates the values the user gives before assigning them.
 	 * @param runId
@@ -82,7 +96,7 @@ public class IntervalRun extends Run {
 	 * @param recoveryDistance
 	 */
 	public IntervalRun(int runId, Integer averageHeartRate, LocalDate date, int numIntervals, Duration intervalDuration, Duration recoveryDuration, double intervalDistance, double recoveryDistance) {
-	    super(runId, (intervalDistance + recoveryDistance) * numIntervals, intervalDuration.plus(recoveryDuration).multipliedBy(numIntervals), averageHeartRate, date);
+		super(runId, (intervalDistance + recoveryDistance) * numIntervals, calculateTotalDuration(intervalDuration, recoveryDuration, numIntervals), averageHeartRate, date);
 		
 		
 		if (numIntervals <= 0) {

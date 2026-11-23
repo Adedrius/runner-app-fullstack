@@ -11,6 +11,9 @@ import com.runner_app.backend.service.RunService;
 
 import jakarta.validation.Valid;
 
+import com.runner_app.backend.dto.TempoRunRequest;
+import com.runner_app.backend.model.TempoRun;
+
 @RestController
 @RequestMapping("/api/runs")
 public class RunController {
@@ -39,4 +42,23 @@ public class RunController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(savedRun);
     }
+    
+    // Adds a new Tempo Run to the database.
+    @PostMapping("/tempo")
+    public ResponseEntity<Run> addTempoRun(@Valid @RequestBody TempoRunRequest request) {
+
+        TempoRun tempoRun = new TempoRun(
+                request.runId(),
+                request.distance(),
+                request.duration(),
+                request.averageHeartRate(),
+                request.date(),
+                request.tempoPaceInSeconds()
+        );
+
+        Run savedRun = runService.addRun(tempoRun);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedRun);
+    }
+    
 }
