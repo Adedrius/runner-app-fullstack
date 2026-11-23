@@ -1,6 +1,6 @@
 package com.runner_app.backend.service;
 
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Service; 
 import com.runner_app.backend.repository.RunRepository;
 
 import com.runner_app.backend.model.Run;
@@ -8,6 +8,8 @@ import com.runner_app.backend.model.Run;
 import java.util.List;
 
 import java.time.LocalDate;
+
+import com.runner_app.backend.exception.RunNotFoundException;
 
 @Service
 public class RunService {
@@ -45,7 +47,7 @@ public class RunService {
             throw new IllegalArgumentException("The run ID must be positive.");
         }
 
-        return runRepository.findById(runId).orElseThrow(() -> new IllegalArgumentException("No run found with ID: " + runId));
+        return runRepository.findById(runId).orElseThrow(() -> new RunNotFoundException("Run with ID " + runId + " not found."));
     }
     
     // Retrieves all runs recorded on a specific date.
@@ -64,7 +66,7 @@ public class RunService {
         }
 
         if (!runRepository.existsById(runId)) {
-            throw new IllegalArgumentException("No run found with ID: " + runId);
+            throw new RunNotFoundException("Run with ID " + runId + " not found.");
         }
 
         runRepository.deleteById(runId);
