@@ -24,6 +24,9 @@ import java.util.List;
 
 import java.time.LocalDate;
 
+import com.runner_app.backend.dto.RunResponse;
+import com.runner_app.backend.mapper.RunMapper;
+
 @RestController
 @RequestMapping("/api/runs")
 public class RunController {
@@ -37,7 +40,7 @@ public class RunController {
 
     // Adds a new Easy Run to the database.
     @PostMapping("/easy")
-    public ResponseEntity<Run> addEasyRun(@Valid @RequestBody EasyRunRequest request) {
+    public ResponseEntity<RunResponse> addEasyRun(@Valid @RequestBody EasyRunRequest request) {
 
         EasyRun easyRun = new EasyRun(
                 request.runId(),
@@ -50,12 +53,14 @@ public class RunController {
 
         Run savedRun = runService.addRun(easyRun);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedRun);
+        RunResponse response = RunMapper.toResponse(savedRun);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
     
     // Adds a new Tempo Run to the database.
     @PostMapping("/tempo")
-    public ResponseEntity<Run> addTempoRun(@Valid @RequestBody TempoRunRequest request) {
+    public ResponseEntity<RunResponse> addTempoRun(@Valid @RequestBody TempoRunRequest request) {
 
         TempoRun tempoRun = new TempoRun(
                 request.runId(),
@@ -68,12 +73,14 @@ public class RunController {
 
         Run savedRun = runService.addRun(tempoRun);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedRun);
+        RunResponse response = RunMapper.toResponse(savedRun);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
     
     // Adds a new Interval Run to the database.
     @PostMapping("/interval")
-    public ResponseEntity<Run> addIntervalRun(@Valid @RequestBody IntervalRunRequest request) {
+    public ResponseEntity<RunResponse> addIntervalRun(@Valid @RequestBody IntervalRunRequest request) {
 
         IntervalRun intervalRun = new IntervalRun(
                 request.runId(),
@@ -88,12 +95,14 @@ public class RunController {
 
         Run savedRun = runService.addRun(intervalRun);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedRun);
+        RunResponse response = RunMapper.toResponse(savedRun);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
     
     // Adds a new Long Run to the database.
     @PostMapping("/long")
-    public ResponseEntity<Run> addLongRun(@Valid @RequestBody LongRunRequest request) {
+    public ResponseEntity<RunResponse> addLongRun(@Valid @RequestBody LongRunRequest request) {
 
         LongRun longRun = new LongRun(
                 request.runId(),
@@ -106,34 +115,42 @@ public class RunController {
 
         Run savedRun = runService.addRun(longRun);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedRun);
+        RunResponse response = RunMapper.toResponse(savedRun);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
     
     // Retrieves all runs from the database.
     @GetMapping
-    public ResponseEntity<List<Run>> getAllRuns() {
+    public ResponseEntity<List<RunResponse>> getAllRuns() {
 
         List<Run> runs = runService.getAllRuns();
 
-        return ResponseEntity.ok(runs);
+        List<RunResponse> responses = runs.stream().map(RunMapper::toResponse).toList();
+
+        return ResponseEntity.ok(responses);
     }
     
     // Retrieves a specific run using its ID.
     @GetMapping("/{id}")
-    public ResponseEntity<Run> getRunById(@PathVariable int id) {
+    public ResponseEntity<RunResponse> getRunById(@PathVariable int id) {
 
         Run run = runService.getRunById(id);
 
-        return ResponseEntity.ok(run);
+        RunResponse response = RunMapper.toResponse(run);
+
+        return ResponseEntity.ok(response);
     }
     
     // Retrieves all runs recorded on a specific date.
     @GetMapping("/date/{date}")
-    public ResponseEntity<List<Run>> getRunsByDate(@PathVariable LocalDate date) {
+    public ResponseEntity<List<RunResponse>> getRunsByDate(@PathVariable LocalDate date) {
 
         List<Run> runs = runService.getRunsByDate(date);
 
-        return ResponseEntity.ok(runs);
+        List<RunResponse> responses = runs.stream().map(RunMapper::toResponse).toList();
+
+        return ResponseEntity.ok(responses);
     }
     
     // Deletes a run using its unique ID.
