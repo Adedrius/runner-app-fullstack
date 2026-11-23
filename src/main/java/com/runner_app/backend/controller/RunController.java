@@ -20,6 +20,10 @@ import com.runner_app.backend.model.IntervalRun;
 import com.runner_app.backend.dto.LongRunRequest;
 import com.runner_app.backend.model.LongRun;
 
+import java.util.List;
+
+import java.time.LocalDate;
+
 @RestController
 @RequestMapping("/api/runs")
 public class RunController {
@@ -103,6 +107,42 @@ public class RunController {
         Run savedRun = runService.addRun(longRun);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(savedRun);
+    }
+    
+    // Retrieves all runs from the database.
+    @GetMapping
+    public ResponseEntity<List<Run>> getAllRuns() {
+
+        List<Run> runs = runService.getAllRuns();
+
+        return ResponseEntity.ok(runs);
+    }
+    
+    // Retrieves a specific run using its ID.
+    @GetMapping("/{id}")
+    public ResponseEntity<Run> getRunById(@PathVariable int id) {
+
+        Run run = runService.getRunById(id);
+
+        return ResponseEntity.ok(run);
+    }
+    
+    // Retrieves all runs recorded on a specific date.
+    @GetMapping("/date/{date}")
+    public ResponseEntity<List<Run>> getRunsByDate(@PathVariable LocalDate date) {
+
+        List<Run> runs = runService.getRunsByDate(date);
+
+        return ResponseEntity.ok(runs);
+    }
+    
+    // Deletes a run using its unique ID.
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteRunById(@PathVariable int id) {
+
+        runService.deleteRunById(id);
+
+        return ResponseEntity.noContent().build();
     }
     
 }
