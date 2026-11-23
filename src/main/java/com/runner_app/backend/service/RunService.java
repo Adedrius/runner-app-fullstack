@@ -1,6 +1,6 @@
 package com.runner_app.backend.service;
 
-import org.springframework.stereotype.Service; 
+import org.springframework.stereotype.Service;
 import com.runner_app.backend.repository.RunRepository;
 
 import com.runner_app.backend.model.Run;
@@ -10,6 +10,8 @@ import java.util.List;
 import java.time.LocalDate;
 
 import com.runner_app.backend.exception.RunNotFoundException;
+
+import com.runner_app.backend.exception.DuplicateRunException;
 
 @Service
 public class RunService {
@@ -22,14 +24,15 @@ public class RunService {
     }
     
     
-    // This method adds a run after checking that its ID is unique.
+    // Adds a run after checking that its ID is unique.
     public Run addRun(Run run) {
+
         if (run == null) {
             throw new IllegalArgumentException("The run cannot be null.");
         }
 
         if (runRepository.existsById(run.getRunId())) {
-            throw new IllegalArgumentException("A run with this run ID already exists in the records.");
+            throw new DuplicateRunException("A run with this run ID already exists in the records.");
         }
 
         return runRepository.save(run);
