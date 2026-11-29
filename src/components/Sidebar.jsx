@@ -1,13 +1,23 @@
+import { NavLink } from 'react-router-dom'
+
 function Sidebar() {
     const menuItems = [
-        'Dashboard',
-        'Run History',
-        'Add Run',
-        'Analytics'
+        { name: 'Dashboard', path: '/' },
+        { name: 'Run History', path: '/runs' },
+        { name: 'Add Run', path: '/runs/add' },
+        { name: 'Analytics', path: '/analytics' }
     ]
 
+    // Apply styling based on the active route
+    const linkStyle = ({ isActive }) =>
+        `block px-4 py-3 rounded-lg transition-colors ${
+            isActive
+                ? 'bg-green-400/10 text-green-400'
+                : 'text-gray-400 hover:bg-gray-800 hover:text-white'
+        }`
+
     return (
-        <aside className="w-64 min-h-screen bg-[#141A23] border-r border-[#293340] flex flex-col p-6">
+        <aside className="w-64 shrink-0 min-h-screen bg-[#141A23] border-r border-[#293340] flex flex-col p-6">
 
             {/* Application logo */}
             <h1 className="text-2xl font-bold text-green-400 mb-12">
@@ -21,23 +31,23 @@ function Sidebar() {
 
             <nav className="flex flex-col gap-2">
                 {menuItems.map(item => (
-                    <button
-                        key={item}
-                        className={`text-left px-4 py-3 rounded-lg transition-colors ${
-                            item === 'Dashboard'
-                                ? 'bg-green-400/10 text-green-400'
-                                : 'text-gray-400 hover:bg-gray-800 hover:text-white'
-                        }`}
+                    <NavLink
+                        key={item.path}
+                        to={item.path}
+                        className={linkStyle}
+                        end
                     >
-                        {item}
-                    </button>
+                        {item.name}
+                    </NavLink>
                 ))}
             </nav>
 
-            {/* Settings */}
-            <button className="mt-auto text-left px-4 py-3 text-gray-400 hover:text-white">
-                Settings
-            </button>
+            {/* Settings navigation */}
+            <div className="mt-auto">
+                <NavLink to="/settings" className={linkStyle}>
+                    Settings
+                </NavLink>
+            </div>
 
         </aside>
     )
