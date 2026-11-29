@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { getAllRuns } from '../services/runService'
 import StatCard from '../components/StatCard'
+
+import RecentActivity from '../components/RecentActivity'
 import {
     calculateTotalDistance,
     calculateTotalDuration,
@@ -66,6 +68,9 @@ function Dashboard() {
 
             </div>
 
+            {/* Recent running activity */}
+            <RecentActivity runs={runs} />
+            
         </main>
     )
 }
