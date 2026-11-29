@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react'
 import { getAllRuns } from '../services/runService'
+import StatCard from '../components/StatCard'
+import {
+    calculateTotalDistance,
+    calculateTotalDuration,
+    formatDuration,
+    calculateLongestRun
+} from '../utils/runUtils'
 
 function Dashboard() {
     const [runs, setRuns] = useState([])
@@ -15,6 +22,11 @@ function Dashboard() {
             })
     }, [])
 
+    // Calculate dashboard statistics
+    const totalDistance = calculateTotalDistance(runs)
+    const totalDuration = calculateTotalDuration(runs)
+    const longestRun = calculateLongestRun(runs)
+
     return (
         <main className="flex-1 min-w-0 p-8">
 
@@ -26,10 +38,33 @@ function Dashboard() {
                 Your running performance at a glance.
             </p>
 
-            {/* Temporary API output */}
-            <pre className="whitespace-pre-wrap break-words">
-                {JSON.stringify(runs, null, 2)}
-            </pre>
+            {/* Running statistics */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
+                <StatCard
+                    title="Total distance"
+                    value={totalDistance.toFixed(1)}
+                    unit="km"
+                />
+
+                <StatCard
+                    title="Total runs"
+                    value={runs.length}
+                    unit="runs"
+                />
+
+                <StatCard
+                    title="Running time"
+                    value={formatDuration(totalDuration)}
+                />
+
+                <StatCard
+                    title="Longest run"
+                    value={longestRun.toFixed(1)}
+                    unit="km"
+                />
+
+            </div>
 
         </main>
     )
