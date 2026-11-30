@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { getRunById } from '../services/runService'
+import { getRunById, deleteRun } from '../services/runService'
 import { durationToSeconds, formatDuration } from '../utils/runUtils'
 import StatCard from '../components/StatCard'
 import RunSpecificDetails from '../components/RunSpecificDetails'
@@ -12,12 +12,15 @@ function RunDetails() {
     const [run, setRun] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [deleting, setDeleting] = useState(false)
+    const [deleteError, setDeleteError] = useState('')
 
     // Retrieve individual run from the backend
     useEffect(() => {
         async function fetchRun() {
             setLoading(true)
             setError('')
+            setDeleteError('')
 
             try {
                 const response = await getRunById(id)
@@ -43,6 +46,29 @@ function RunDetails() {
         const seconds = paceSeconds % 60
 
         return `${minutes}:${String(seconds).padStart(2, '0')}`
+    }
+
+    // Delete the selected run
+    async function handleDelete() {
+        if (deleting) return
+
+        const confirmed = window.confirm(
+            'Are you sure you want to delete this run?'
+        )
+
+        if (!confirmed) return
+
+        setDeleting(true)
+        setDeleteError('')
+
+        try {
+            await deleteRun(id)
+            navigate('/runs')
+        } catch (err) {
+            setDeleteError('Failed to delete run. Please try again.')
+        } finally {
+            setDeleting(false)
+        }
     }
 
     return (
@@ -141,6 +167,29 @@ function RunDetails() {
 
                         </div>
                     )}
+
+                    {/* Deletion error */}
+                    {deleteError && (
+                        <p role="alert" className="text-red-400">
+                            {deleteError}
+                        </p>
+                    )}
+
+                    {/* Delete run button */}
+                    <div className="flex justify-end">
+
+                        <button
+                            onClick={handleDelete}
+                            disabled={deleting}
+                            className="bg-red-500/10 border border-red-500/30
+                            text-red-400 hover:bg-red-500/20 px-6 py-3
+                            rounded-lg font-semibold transition-colors
+                            disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {deleting ? 'Deleting...' : 'Delete Run'}
+                        </button>
+
+                    </div>
 
                 </div>
             )}
