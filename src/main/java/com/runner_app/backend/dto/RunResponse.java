@@ -10,5 +10,21 @@ public record RunResponse(
         Duration duration,
         Integer averageHeartRate,
         LocalDate date,
-        String runSummary
+        String runSummary,
+
+        // Easy Run
+        Integer effort,
+
+        // Tempo Run
+        Integer tempoPaceInSeconds,
+
+        // Interval Run
+        Integer numIntervals,
+        Duration intervalDuration,
+        Duration recoveryDuration,
+        Double intervalDistance,
+        Double recoveryDistance,
+
+        // Long Run
+        Double targetDistance
 ) {}
