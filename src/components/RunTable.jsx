@@ -1,27 +1,35 @@
+import { useNavigate } from 'react-router-dom'
 import { durationToSeconds, formatDuration } from '../utils/runUtils'
 
 function RunTable({ runs }) {
+    const navigate = useNavigate()
 
-    // Assign colours to run types
-    const runColors = {
+    const runTypeColors = {
         'Easy Run': 'text-green-400',
-        'Tempo Run': 'text-blue-400',
-        'Interval Run': 'text-yellow-400',
-        'Long Run': 'text-purple-400',
-        'Hill Run': 'text-orange-400'
+        'Tempo Run': 'text-yellow-400',
+        'Interval Run': 'text-blue-400',
+        'Long Run': 'text-purple-400'
+    }
+
+    if (runs.length === 0) {
+        return (
+            <p className="text-gray-400 py-4">
+                No runs found.
+            </p>
+        )
     }
 
     return (
         <div className="overflow-x-auto">
-
             <table className="w-full text-left">
-                <thead className="text-sm text-gray-400">
-                    <tr>
-                        <th className="pb-4">Run Type</th>
-                        <th className="pb-4">Date</th>
-                        <th className="pb-4">Distance</th>
-                        <th className="pb-4">Duration</th>
-                        <th className="pb-4">Avg. Heart Rate</th>
+
+                <thead>
+                    <tr className="border-b border-[#293340] text-gray-400 text-sm">
+                        <th className="py-3 px-4">Run Type</th>
+                        <th className="py-3 px-4">Date</th>
+                        <th className="py-3 px-4">Distance</th>
+                        <th className="py-3 px-4">Duration</th>
+                        <th className="py-3 px-4">Avg. Heart Rate</th>
                     </tr>
                 </thead>
 
@@ -29,37 +37,37 @@ function RunTable({ runs }) {
                     {runs.map(run => (
                         <tr
                             key={run.runId}
-                            className="border-t border-[#293340] hover:bg-gray-800"
+                            onClick={() => navigate(`/runs/${run.runId}`)}
+                            className="border-b border-[#293340] cursor-pointer hover:bg-[#222B36] transition-colors"
                         >
-                            <td className={`py-4 font-medium ${runColors[run.runType] || 'text-white'}`}>
+                            <td className={`py-4 px-4 font-medium ${
+                                runTypeColors[run.runType] || 'text-gray-400'
+                            }`}>
                                 {run.runType}
                             </td>
 
-                            <td>{run.date}</td>
+                            <td className="py-4 px-4">
+                                {run.date}
+                            </td>
 
-                            <td>{run.distance.toFixed(1)} km</td>
+                            <td className="py-4 px-4">
+                                {run.distance.toFixed(2)} km
+                            </td>
 
-                            <td>
+                            <td className="py-4 px-4">
                                 {formatDuration(durationToSeconds(run.duration))}
                             </td>
 
-                            <td>
-                                {run.averageHeartRate != null
+                            <td className="py-4 px-4">
+                                {run.averageHeartRate
                                     ? `${run.averageHeartRate} BPM`
                                     : 'N/A'}
                             </td>
                         </tr>
                     ))}
                 </tbody>
+
             </table>
-
-            {/* Empty state */}
-            {runs.length === 0 && (
-                <p className="text-gray-400 text-center py-6">
-                    No runs recorded yet.
-                </p>
-            )}
-
         </div>
     )
 }
