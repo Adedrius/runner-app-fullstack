@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getRunById } from '../services/runService'
+import { durationToSeconds, formatDuration } from '../utils/runUtils'
+import StatCard from '../components/StatCard'
 
 function RunDetails() {
     const { id } = useParams()
@@ -29,6 +31,19 @@ function RunDetails() {
         fetchRun()
     }, [id])
 
+    // Calculate average pace in minutes per kilometre
+    function calculatePace(distance, duration) {
+        if (distance <= 0) return 'N/A'
+
+        const totalSeconds = durationToSeconds(duration)
+        const paceSeconds = Math.round(totalSeconds / distance)
+
+        const minutes = Math.floor(paceSeconds / 60)
+        const seconds = paceSeconds % 60
+
+        return `${minutes}:${String(seconds).padStart(2, '0')}`
+    }
+
     return (
         <main className="p-8">
 
@@ -56,19 +71,57 @@ function RunDetails() {
             )}
 
             {!loading && !error && run && (
-                <div className="bg-[#171E28] border border-[#293340] rounded-xl p-6 mt-6">
+                <div className="space-y-6 mt-6">
 
-                    <h2 className="text-2xl font-semibold">
-                        {run.runType}
-                    </h2>
+                    {/* Run information */}
+                    <div className="bg-[#171E28] border border-[#293340] rounded-xl p-6">
 
-                    <p className="text-gray-400 mt-2">
-                        {run.date}
-                    </p>
+                        <h2 className="text-2xl font-semibold">
+                            {run.runType}
+                        </h2>
 
-                    <p className="text-gray-400 mt-2">
-                        Run ID: {run.runId}
-                    </p>
+                        <p className="text-gray-400 mt-2">
+                            {run.date}
+                        </p>
+
+                        <p className="text-gray-400 mt-2">
+                            Run ID: {run.runId}
+                        </p>
+
+                    </div>
+
+                    {/* Individual run statistics */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+
+                        <StatCard
+                            title="Distance"
+                            value={run.distance.toFixed(2)}
+                            unit="km"
+                        />
+
+                        <StatCard
+                            title="Duration"
+                            value={formatDuration(
+                                durationToSeconds(run.duration)
+                            )}
+                        />
+
+                        <StatCard
+                            title="Average Pace"
+                            value={calculatePace(
+                                run.distance,
+                                run.duration
+                            )}
+                            unit="min/km"
+                        />
+
+                        <StatCard
+                            title="Average Heart Rate"
+                            value={run.averageHeartRate ?? 'N/A'}
+                            unit={run.averageHeartRate ? 'BPM' : ''}
+                        />
+
+                    </div>
 
                 </div>
             )}
