@@ -1,75 +1,80 @@
-import { useNavigate } from 'react-router-dom'
-import { durationToSeconds, formatDuration } from '../utils/runUtils'
+import { useState, useEffect } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import { getRunById } from '../services/runService'
 
-function RunTable({ runs }) {
+function RunDetails() {
+    const { id } = useParams()
     const navigate = useNavigate()
 
-    const runTypeColors = {
-        'Easy Run': 'text-green-400',
-        'Tempo Run': 'text-yellow-400',
-        'Interval Run': 'text-blue-400',
-        'Long Run': 'text-purple-400'
-    }
+    const [run, setRun] = useState(null)
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
 
-    if (runs.length === 0) {
-        return (
-            <p className="text-gray-400 py-4">
-                No runs found.
-            </p>
-        )
-    }
+    // Retrieve individual run from the backend
+    useEffect(() => {
+        async function fetchRun() {
+            setLoading(true)
+            setError('')
+
+            try {
+                const response = await getRunById(id)
+                setRun(response.data)
+            } catch (err) {
+                setError('Failed to retrieve run details.')
+            } finally {
+                setLoading(false)
+            }
+        }
+
+        fetchRun()
+    }, [id])
 
     return (
-        <div className="overflow-x-auto">
-            <table className="w-full text-left">
+        <main className="p-8">
 
-                <thead>
-                    <tr className="border-b border-[#293340] text-gray-400 text-sm">
-                        <th className="py-3 px-4">Run Type</th>
-                        <th className="py-3 px-4">Date</th>
-                        <th className="py-3 px-4">Distance</th>
-                        <th className="py-3 px-4">Duration</th>
-                        <th className="py-3 px-4">Avg. Heart Rate</th>
-                    </tr>
-                </thead>
+            <button
+                onClick={() => navigate('/runs')}
+                className="text-gray-400 hover:text-white mb-6"
+            >
+                Back to Run History
+            </button>
 
-                <tbody>
-                    {runs.map(run => (
-                        <tr
-                            key={run.runId}
-                            onClick={() => navigate(`/runs/${run.runId}`)}
-                            className="border-b border-[#293340] cursor-pointer hover:bg-[#222B36] transition-colors"
-                        >
-                            <td className={`py-4 px-4 font-medium ${
-                                runTypeColors[run.runType] || 'text-gray-400'
-                            }`}>
-                                {run.runType}
-                            </td>
+            <h1 className="text-3xl font-bold mb-2">
+                Run Details
+            </h1>
 
-                            <td className="py-4 px-4">
-                                {run.date}
-                            </td>
+            {loading && (
+                <p className="text-gray-400">
+                    Loading run details...
+                </p>
+            )}
 
-                            <td className="py-4 px-4">
-                                {run.distance.toFixed(2)} km
-                            </td>
+            {error && (
+                <p className="text-red-400">
+                    {error}
+                </p>
+            )}
 
-                            <td className="py-4 px-4">
-                                {formatDuration(durationToSeconds(run.duration))}
-                            </td>
+            {!loading && !error && run && (
+                <div className="bg-[#171E28] border border-[#293340] rounded-xl p-6 mt-6">
 
-                            <td className="py-4 px-4">
-                                {run.averageHeartRate
-                                    ? `${run.averageHeartRate} BPM`
-                                    : 'N/A'}
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
+                    <h2 className="text-2xl font-semibold">
+                        {run.runType}
+                    </h2>
 
-            </table>
-        </div>
+                    <p className="text-gray-400 mt-2">
+                        {run.date}
+                    </p>
+
+                    <p className="text-gray-400 mt-2">
+                        Run ID: {run.runId}
+                    </p>
+
+                </div>
+            )}
+
+        </main>
     )
 }
 
-export default RunTable
+export default RunDetails
