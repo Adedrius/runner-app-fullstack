@@ -4,6 +4,7 @@ import { getRunById, deleteRun } from '../services/runService'
 import { durationToSeconds, formatDuration } from '../utils/runUtils'
 import StatCard from '../components/StatCard'
 import RunSpecificDetails from '../components/RunSpecificDetails'
+import ConfirmDialog from '../components/ConfirmDialog'
 
 function RunDetails() {
     const { id } = useParams()
@@ -14,6 +15,7 @@ function RunDetails() {
     const [error, setError] = useState('')
     const [deleting, setDeleting] = useState(false)
     const [deleteError, setDeleteError] = useState('')
+    const [showDeleteDialog, setShowDeleteDialog] = useState(false)
 
     // Retrieve individual run from the backend
     useEffect(() => {
@@ -21,6 +23,7 @@ function RunDetails() {
             setLoading(true)
             setError('')
             setDeleteError('')
+            setShowDeleteDialog(false)
 
             try {
                 const response = await getRunById(id)
@@ -48,21 +51,22 @@ function RunDetails() {
         return `${minutes}:${String(seconds).padStart(2, '0')}`
     }
 
+    // Open deletion confirmation dialog
+    function openDeleteDialog() {
+        setDeleteError('')
+        setShowDeleteDialog(true)
+    }
+
     // Delete the selected run
     async function handleDelete() {
         if (deleting) return
-
-        const confirmed = window.confirm(
-            'Are you sure you want to delete this run?'
-        )
-
-        if (!confirmed) return
 
         setDeleting(true)
         setDeleteError('')
 
         try {
             await deleteRun(id)
+            setShowDeleteDialog(false)
             navigate('/runs')
         } catch (err) {
             setDeleteError('Failed to delete run. Please try again.')
@@ -168,28 +172,32 @@ function RunDetails() {
                         </div>
                     )}
 
-                    {/* Deletion error */}
-                    {deleteError && (
-                        <p role="alert" className="text-red-400">
-                            {deleteError}
-                        </p>
-                    )}
-
                     {/* Delete run button */}
                     <div className="flex justify-end">
 
                         <button
-                            onClick={handleDelete}
+                            onClick={openDeleteDialog}
                             disabled={deleting}
                             className="bg-red-500/10 border border-red-500/30
                             text-red-400 hover:bg-red-500/20 px-6 py-3
                             rounded-lg font-semibold transition-colors
                             disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {deleting ? 'Deleting...' : 'Delete Run'}
+                            Delete Run
                         </button>
 
                     </div>
+
+                    {/* Deletion confirmation dialog */}
+                    <ConfirmDialog
+                        open={showDeleteDialog}
+                        title="Delete Run?"
+                        message="Are you sure you want to delete this run? This action cannot be undone."
+                        onConfirm={handleDelete}
+                        onCancel={() => setShowDeleteDialog(false)}
+                        loading={deleting}
+                        error={deleteError}
+                    />
 
                 </div>
             )}
