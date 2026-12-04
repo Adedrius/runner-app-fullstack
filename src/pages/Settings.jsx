@@ -1,4 +1,8 @@
+import { useState } from 'react'
+
 function Settings() {
+    const [distanceUnit, setDistanceUnit] = useState('km')
+
     return (
         <main className="flex-1 min-w-0 p-8">
 
@@ -23,21 +27,38 @@ function Settings() {
                         Customize how your running statistics are displayed.
                     </p>
 
-                    <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
 
                         <div>
-                            <p className="font-medium">
+                            <label
+                                htmlFor="distanceUnit"
+                                className="font-medium"
+                            >
                                 Distance Unit
-                            </p>
+                            </label>
 
                             <p className="text-sm text-gray-400 mt-1">
                                 Preferred unit for distance and pace.
                             </p>
                         </div>
 
-                        <span className="text-green-400 font-medium">
-                            Kilometres (km)
-                        </span>
+                        <select
+                            id="distanceUnit"
+                            value={distanceUnit}
+                            onChange={event => setDistanceUnit(event.target.value)}
+                            className="bg-[#141A23] border border-[#293340]
+                            rounded-lg px-4 py-2 text-white
+                            focus:outline-none focus:border-green-500
+                            cursor-pointer"
+                        >
+                            <option value="km">
+                                Kilometres (km)
+                            </option>
+
+                            <option value="mi">
+                                Miles (mi)
+                            </option>
+                        </select>
 
                     </div>
 
