@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getAllRuns } from '../services/runService'
+import WeeklyMileageChart from '../components/WeeklyMileageChart'
 
 function Analytics() {
     const [runs, setRuns] = useState([])
@@ -55,18 +56,23 @@ function Analytics() {
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
 
                     {/* Weekly mileage */}
-                    <div className="bg-[#171E28] border border-[#293340] rounded-xl p-6 xl:col-span-2">
-                        <h2 className="text-xl font-semibold mb-4">
+                    <div className="bg-[#171E28] border border-[#293340] rounded-xl p-6 xl:col-span-2 min-w-0">
+
+                        <h2 className="text-xl font-semibold mb-2">
                             Weekly Mileage
                         </h2>
 
-                        <div className="h-64 flex items-center justify-center text-gray-500">
-                            Weekly mileage chart
-                        </div>
+                        <p className="text-sm text-gray-400 mb-6">
+                            Total distance over the last 8 weeks
+                        </p>
+
+                        <WeeklyMileageChart runs={runs} />
+
                     </div>
 
                     {/* Monthly mileage */}
                     <div className="bg-[#171E28] border border-[#293340] rounded-xl p-6">
+
                         <h2 className="text-xl font-semibold mb-4">
                             Monthly Mileage
                         </h2>
@@ -74,10 +80,12 @@ function Analytics() {
                         <div className="h-64 flex items-center justify-center text-gray-500">
                             Monthly mileage chart
                         </div>
+
                     </div>
 
                     {/* Training distribution */}
                     <div className="bg-[#171E28] border border-[#293340] rounded-xl p-6">
+
                         <h2 className="text-xl font-semibold mb-4">
                             Training Distribution
                         </h2>
@@ -85,6 +93,7 @@ function Analytics() {
                         <div className="h-64 flex items-center justify-center text-gray-500">
                             Training distribution chart
                         </div>
+
                     </div>
 
                 </div>
