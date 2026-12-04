@@ -88,3 +88,22 @@ export function calculateMonthlyMileage(runs, numberOfMonths = 6) {
         distance: Number(month.distance.toFixed(2))
     }))
 }
+
+// Calculate distance distribution by run type
+export function calculateTrainingDistribution(runs) {
+    const distribution = new Map()
+
+    runs.forEach(run => {
+        const currentDistance = distribution.get(run.runType) || 0
+
+        distribution.set(
+            run.runType,
+            currentDistance + run.distance
+        )
+    })
+
+    return Array.from(distribution, ([name, distance]) => ({
+        name,
+        distance: Number(distance.toFixed(2))
+    }))
+}
