@@ -51,3 +51,40 @@ export function calculateWeeklyMileage(runs, numberOfWeeks = 8) {
         distance: Number(week.distance.toFixed(2))
     }))
 }
+
+// Calculate monthly running distance
+export function calculateMonthlyMileage(runs, numberOfMonths = 6) {
+    const today = new Date()
+    const months = new Map()
+
+    for (let i = numberOfMonths - 1; i >= 0; i--) {
+        const month = new Date(
+            today.getFullYear(),
+            today.getMonth() - i,
+            1
+        )
+
+        const monthKey = getDateKey(month).slice(0, 7)
+
+        months.set(monthKey, {
+            month: month.toLocaleDateString('en-CA', {
+                month: 'short',
+                year: '2-digit'
+            }),
+            distance: 0
+        })
+    }
+
+    runs.forEach(run => {
+        const monthKey = run.date.slice(0, 7)
+
+        if (months.has(monthKey)) {
+            months.get(monthKey).distance += run.distance
+        }
+    })
+
+    return Array.from(months.values()).map(month => ({
+        ...month,
+        distance: Number(month.distance.toFixed(2))
+    }))
+}

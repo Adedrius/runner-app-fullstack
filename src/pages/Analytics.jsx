@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getAllRuns } from '../services/runService'
 import WeeklyMileageChart from '../components/WeeklyMileageChart'
+import MonthlyMileageChart from '../components/MonthlyMileageChart'
 
 function Analytics() {
     const [runs, setRuns] = useState([])
@@ -71,15 +72,17 @@ function Analytics() {
                     </div>
 
                     {/* Monthly mileage */}
-                    <div className="bg-[#171E28] border border-[#293340] rounded-xl p-6">
+                    <div className="bg-[#171E28] border border-[#293340] rounded-xl p-6 min-w-0">
 
-                        <h2 className="text-xl font-semibold mb-4">
+                        <h2 className="text-xl font-semibold mb-2">
                             Monthly Mileage
                         </h2>
 
-                        <div className="h-64 flex items-center justify-center text-gray-500">
-                            Monthly mileage chart
-                        </div>
+                        <p className="text-sm text-gray-400 mb-6">
+                            Total distance over the last 6 months
+                        </p>
+
+                        <MonthlyMileageChart runs={runs} />
 
                     </div>
 
