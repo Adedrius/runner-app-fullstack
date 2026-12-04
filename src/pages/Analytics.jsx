@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react'
 import { getAllRuns } from '../services/runService'
+import { filterRunsByRange } from '../utils/analyticsUtils'
 import WeeklyMileageChart from '../components/WeeklyMileageChart'
 import MonthlyMileageChart from '../components/MonthlyMileageChart'
 import TrainingDistributionChart from '../components/TrainingDistributionChart'
+import AnalyticsFilter from '../components/AnalyticsFilter'
 
 function Analytics() {
     const [runs, setRuns] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [selectedRange, setSelectedRange] = useState('all')
 
     // Retrieve running data from the backend
     useEffect(() => {
@@ -24,6 +27,9 @@ function Analytics() {
 
         fetchRuns()
     }, [])
+
+    // Filter runs for training distribution
+    const filteredRuns = filterRunsByRange(runs, selectedRange)
 
     return (
         <main className="flex-1 min-w-0 p-8">
@@ -95,10 +101,23 @@ function Analytics() {
                         </h2>
 
                         <p className="text-sm text-gray-400 mb-6">
-                            All-time distance by run type
+                            Distance by run type
                         </p>
 
-                        <TrainingDistributionChart runs={runs} />
+                        <AnalyticsFilter
+                            selectedRange={selectedRange}
+                            onRangeChange={setSelectedRange}
+                        />
+
+                        {filteredRuns.length > 0 ? (
+                            <TrainingDistributionChart
+                                runs={filteredRuns}
+                            />
+                        ) : (
+                            <div className="h-72 flex items-center justify-center text-gray-400">
+                                No runs recorded during this period.
+                            </div>
+                        )}
 
                     </div>
 

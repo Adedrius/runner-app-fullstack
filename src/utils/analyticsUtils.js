@@ -107,3 +107,51 @@ export function calculateTrainingDistribution(runs) {
         distance: Number(distance.toFixed(2))
     }))
 }
+
+// Filter runs by selected date range
+export function filterRunsByRange(runs, range) {
+    if (range === 'all') return runs
+
+    const today = new Date()
+    const startDate = new Date(today)
+
+    startDate.setHours(0, 0, 0, 0)
+
+    switch (range) {
+        case '30':
+            startDate.setDate(startDate.getDate() - 29)
+            break
+
+        case '90':
+            startDate.setDate(startDate.getDate() - 89)
+            break
+
+        case '6m':
+        case '12m': {
+            const months = range === '6m' ? 6 : 12
+            const originalDay = startDate.getDate()
+
+            startDate.setDate(1)
+            startDate.setMonth(startDate.getMonth() - months)
+
+            const lastDay = new Date(
+                startDate.getFullYear(),
+                startDate.getMonth() + 1,
+                0
+            ).getDate()
+
+            startDate.setDate(Math.min(originalDay, lastDay))
+            break
+        }
+
+        default:
+            return runs
+    }
+
+    const startKey = getDateKey(startDate)
+    const todayKey = getDateKey(today)
+
+    return runs.filter(run =>
+        run.date >= startKey && run.date <= todayKey
+    )
+}
